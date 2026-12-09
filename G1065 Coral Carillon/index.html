@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G1065: Coral Carillon — Bioluminescent Reef Adventure</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-code">G1065</span>
+        <h1>Coral Carillon</h1>
+      </div>
+
+      <div class="hud-pills">
+        <div class="pill" id="hud-level">
+          <span class="pill-label">SHELF</span>
+          <span class="pill-value" id="level-display">1 / 10</span>
+        </div>
+        <div class="pill" id="hud-gate">
+          <span class="pill-label">GATE</span>
+          <span class="pill-value" id="gate-display">1 / 1</span>
+        </div>
+        <div class="pill" id="hud-integrity">
+          <span class="pill-label">CRYSTAL</span>
+          <div class="meter-track">
+            <div class="meter-fill" id="integrity-fill"></div>
+          </div>
+          <span class="pill-value" id="integrity-text">100%</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btn-levels" class="icon-btn" title="Select Level (L)">Levels</button>
+        <button id="btn-mute" class="icon-btn" title="Toggle Audio (M)">Audio: ON</button>
+        <button id="btn-restart" class="icon-btn" title="Restart Level (R)">Restart</button>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <canvas id="game-canvas" width="1000" height="640"></canvas>
+
+      <!-- Bottom Quick Controls Bar -->
+      <div class="control-strip">
+        <div class="control-group">
+          <span class="control-hint"><kbd>A</kbd> / <kbd>←</kbd> Tilt Left</span>
+          <span class="control-hint"><kbd>D</kbd> / <kbd>→</kbd> Tilt Right</span>
+          <span class="control-hint"><kbd>Click Bell</kbd> or <kbd>1</kbd>–<kbd>6</kbd> Strike Current</span>
+          <span class="control-hint"><kbd>R</kbd> Instant Restart</span>
+        </div>
+        <div class="touch-tilt">
+          <button id="btn-tilt-left" class="tilt-btn" aria-label="Tilt Left">◀ Tilt Left</button>
+          <button id="btn-tilt-right" class="tilt-btn" aria-label="Tilt Right">Tilt Right ▶</button>
+        </div>
+      </div>
+
+      <!-- Overlay Modal (Title / Win / Lose / Level Select / Campaign Complete) -->
+      <div id="overlay" class="overlay">
+        <div class="overlay-card" id="overlay-card">
+          <div class="overlay-badge" id="overlay-badge">G1065 • ATOLL-CURRENT CARILLON</div>
+          <h2 id="overlay-title">Coral Carillon</h2>
+          <p id="overlay-subtitle">
+            Strike tuned coral bells to ring harmonic chords that unlock acoustic gates,
+            keep the fragile crystal centered on your tilting beam, and time every pulse
+            around calcifying tide barriers.
+          </p>
+
+          <div id="overlay-stats" class="overlay-stats hidden"></div>
+          <div id="level-grid" class="level-grid hidden"></div>
+
+          <div class="overlay-buttons" id="overlay-buttons">
+            <button id="btn-primary" class="btn-primary">Dive Into Level 1</button>
+            <button id="btn-secondary" class="btn-secondary hidden">Select Shelf</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
