@@ -201,7 +201,9 @@
     const lvl = currentLevel();
     levelDisplay.textContent = `${lvl.id} / ${LEVELS.length}`;
     const unlockedCount = state.gates.filter((g) => g.unlocked).length;
-    gateDisplay.textContent = `${unlockedCount} / ${state.gates.length}`;
+    const activeGate = getActiveGate();
+    const chordSummary = activeGate ? ` (${activeGate.chord.join("·")})` : "";
+    gateDisplay.textContent = `${unlockedCount} / ${state.gates.length}${chordSummary}`;
     timeDisplay.textContent = `${state.levelElapsed.toFixed(1)}s`;
     accuracyDisplay.textContent = `${Mechanics.computeAccuracy(
       state.strikesFired,
