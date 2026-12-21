@@ -1362,7 +1362,7 @@
     ctx.restore();
   }
 
-  function drawEffectsAndBanner() {
+  function drawEffects() {
     // Ripples
     for (const rp of state.ripples) {
       ctx.save();
@@ -1396,8 +1396,9 @@
       ctx.fillText(ft.text, ft.x, ft.y);
       ctx.restore();
     }
+  }
 
-    // Top-left level banner & bottom tip
+  function drawBanner() {
     const lvl = currentLevel();
     ctx.save();
     ctx.fillStyle = "rgba(4, 16, 30, 0.72)";
@@ -1480,7 +1481,8 @@
     drawPulses();
     drawBells();
     drawBeamAndCrystal();
-    drawEffectsAndBanner();
+    drawEffects();
+    drawBanner();
 
     ctx.restore();
   }
