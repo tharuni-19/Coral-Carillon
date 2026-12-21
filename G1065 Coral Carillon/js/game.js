@@ -63,6 +63,7 @@
 
   const state = {
     mode: "menu", // 'menu' | 'playing' | 'won' | 'lost' | 'campaign_complete' | 'level_select'
+    returnMode: "menu",
     levelIndex: 0,
     progress: initialProgress.progress,
     completed: initialProgress.completed,
@@ -270,17 +271,37 @@
     });
   }
 
+  function closeLevelSelect() {
+    if (state.mode !== "level_select") return;
+    if (state.returnMode === "playing") {
+      state.mode = "playing";
+      hideOverlay();
+    } else {
+      openMenu();
+    }
+  }
+
   function openLevelSelect() {
+    if (state.mode !== "level_select") {
+      state.returnMode = state.mode;
+    }
     state.mode = "level_select";
     showOverlay({
       badge: "REEF SHELF ARCHIPELAGO • 10 LEVELS",
       title: "Select Reef Shelf",
       subtitle: "Choose any of the 10 bioluminescent reef shelves to play or replay.",
       showLevels: true,
-      primaryText: `Resume Shelf ${state.levelIndex + 1}`,
+      primaryText:
+        state.returnMode === "playing"
+          ? `Resume Shelf ${state.levelIndex + 1}`
+          : `Play Shelf ${state.levelIndex + 1}`,
       onPrimary: () => {
         audio.ensureContext();
-        loadLevel(state.levelIndex);
+        if (state.returnMode === "playing") {
+          closeLevelSelect();
+        } else {
+          loadLevel(state.levelIndex);
+        }
       },
     });
   }
@@ -1226,7 +1247,15 @@
       const muted = audio.toggleMute();
       btnMute.textContent = muted ? "Audio: OFF" : "Audio: ON";
     } else if (k === "l") {
-      openLevelSelect();
+      if (state.mode === "level_select") {
+        closeLevelSelect();
+      } else {
+        openLevelSelect();
+      }
+    } else if (evt.key === "Escape") {
+      if (state.mode === "level_select") {
+        closeLevelSelect();
+      }
     } else if (k >= "1" && k <= "6") {
       const idx = Number(k) - 1;
       if (state.mode === "playing" && idx < state.bells.length) {
