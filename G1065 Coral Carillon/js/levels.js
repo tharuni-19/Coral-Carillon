@@ -292,9 +292,114 @@
     },
   ];
 
+  const VALID_BARRIER_MODES = new Set(["horizontal", "vertical", "orbit"]);
+
+  /**
+   * Validate a single shelf definition for structural and chord integrity.
+   * @param {object} lvl
+   * @returns {string[]} List of validation error messages (empty when valid).
+   */
+  function validateLevel(lvl) {
+    const errors = [];
+    if (!lvl || typeof lvl !== "object") {
+      return ["Level entry must be an object"];
+    }
+    if (!Number.isInteger(lvl.id) || lvl.id < 1) {
+      errors.push(`Invalid level id: ${lvl.id}`);
+    }
+    if (typeof lvl.name !== "string" || !lvl.name.trim()) {
+      errors.push(`Level ${lvl.id}: name must be a non-empty string`);
+    }
+    if (!(lvl.beamHalfLen > 0)) {
+      errors.push(`Level ${lvl.id}: beamHalfLen must be > 0`);
+    }
+    if (!(lvl.resonanceTime > 0)) {
+      errors.push(`Level ${lvl.id}: resonanceTime must be > 0`);
+    }
+    if (!(lvl.pulseSpeed > 0)) {
+      errors.push(`Level ${lvl.id}: pulseSpeed must be > 0`);
+    }
+    if (typeof lvl.surgePeriod !== "number" || lvl.surgePeriod < 0) {
+      errors.push(`Level ${lvl.id}: surgePeriod must be >= 0`);
+    }
+
+    if (!Array.isArray(lvl.bells) || lvl.bells.length < 2) {
+      errors.push(`Level ${lvl.id}: bells must contain at least 2 entries`);
+    } else {
+      const seenNotes = new Set();
+      lvl.bells.forEach((b, idx) => {
+        if (!b || typeof b.note !== "string" || !b.note.trim()) {
+          errors.push(`Level ${lvl.id} bell[${idx}]: missing note`);
+        } else if (seenNotes.has(b.note)) {
+          errors.push(`Level ${lvl.id} bell[${idx}]: duplicate note ${b.note}`);
+        } else {
+          seenNotes.add(b.note);
+        }
+        if (!Number.isFinite(b && b.x) || !Number.isFinite(b && b.y)) {
+          errors.push(`Level ${lvl.id} bell[${idx}]: invalid coordinates`);
+        }
+      });
+
+      if (!Array.isArray(lvl.gates) || lvl.gates.length < 1) {
+        errors.push(`Level ${lvl.id}: gates must contain at least 1 entry`);
+      } else {
+        lvl.gates.forEach((g, idx) => {
+          if (!g || !Array.isArray(g.chord) || g.chord.length === 0) {
+            errors.push(`Level ${lvl.id} gate[${idx}]: chord must be non-empty`);
+            return;
+          }
+          for (const note of g.chord) {
+            if (!seenNotes.has(note)) {
+              errors.push(`Level ${lvl.id} gate[${idx}]: chord note ${note} missing from bells`);
+            }
+          }
+        });
+      }
+    }
+
+    if (!Array.isArray(lvl.barriers)) {
+      errors.push(`Level ${lvl.id}: barriers must be an array`);
+    } else {
+      lvl.barriers.forEach((bar, idx) => {
+        if (!bar || !VALID_BARRIER_MODES.has(bar.mode)) {
+          errors.push(`Level ${lvl.id} barrier[${idx}]: unsupported mode ${bar && bar.mode}`);
+        }
+        if (!(bar && bar.w > 0) || !(bar && bar.h > 0)) {
+          errors.push(`Level ${lvl.id} barrier[${idx}]: dimensions w and h must be > 0`);
+        }
+        if (!Number.isFinite(bar && bar.cx) || !Number.isFinite(bar && bar.cy)) {
+          errors.push(`Level ${lvl.id} barrier[${idx}]: invalid center coordinates`);
+        }
+      });
+    }
+
+    return errors;
+  }
+
+  /**
+   * Validate an array of shelf definitions, checking sequential IDs and per-level rules.
+   * @param {object[]} levels
+   * @returns {{ valid: boolean, errors: string[] }}
+   */
+  function validateAllLevels(levels = LEVELS) {
+    const errors = [];
+    if (!Array.isArray(levels) || levels.length === 0) {
+      return { valid: false, errors: ["Levels list must be a non-empty array"] };
+    }
+    levels.forEach((lvl, idx) => {
+      if (lvl && lvl.id !== idx + 1) {
+        errors.push(`Level at index ${idx} has id ${lvl.id}; expected ${idx + 1}`);
+      }
+      errors.push(...validateLevel(lvl));
+    });
+    return { valid: errors.length === 0, errors };
+  }
+
   root.CARILLON_LEVELS = LEVELS;
+  root.validateCarillonLevel = validateLevel;
+  root.validateCarillonLevels = validateAllLevels;
 
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { LEVELS };
+    module.exports = { LEVELS, validateLevel, validateAllLevels };
   }
 })(typeof window !== "undefined" ? window : globalThis);
