@@ -56,3 +56,38 @@ test("circleIntersectsRect and segmentIntersectsRect detect direct and swept col
   const missed = Mechanics.segmentIntersectsRect(50, 180, 50, 260, 8, 160, 215, 80, 12);
   assert.equal(missed.hit, false);
 });
+
+test("getActiveGate and evaluateBellStrike resolve harmonic chords cleanly", () => {
+  const gates = [
+    { label: "First", chord: ["C4", "E4"], unlocked: true },
+    { label: "Second", chord: ["C4", "E4", "G4"], unlocked: false },
+  ];
+  const bells = [
+    { note: "C4", resonance: 3.0 },
+    { note: "E4", resonance: 0 },
+    { note: "G4", resonance: 2.5 },
+    { note: "F#4", resonance: 0 },
+  ];
+
+  const active = Mechanics.getActiveGate(gates);
+  assert.equal(active.label, "Second");
+
+  const wrong = Mechanics.evaluateBellStrike(bells[3], active, bells);
+  assert.equal(wrong.needed, false);
+  assert.equal(wrong.allLit, false);
+  assert.equal(wrong.litCount, 2);
+
+  const partial = Mechanics.evaluateBellStrike(bells[0], active, [
+    { note: "C4", resonance: 0 },
+    { note: "E4", resonance: 0 },
+    { note: "G4", resonance: 0 },
+  ]);
+  assert.equal(partial.needed, true);
+  assert.equal(partial.allLit, false);
+  assert.equal(partial.litCount, 1);
+
+  const complete = Mechanics.evaluateBellStrike(bells[1], active, bells);
+  assert.equal(complete.needed, true);
+  assert.equal(complete.allLit, true);
+  assert.equal(complete.litCount, 3);
+});
