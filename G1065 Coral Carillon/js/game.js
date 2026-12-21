@@ -944,6 +944,21 @@
 
   function drawBells() {
     const activeGate = getActiveGate();
+    const crystalPos = getCrystalWorldPos();
+
+    if (state.mode === "playing" && state.hoverBellIndex >= 0 && state.bells[state.hoverBellIndex]) {
+      const hovered = state.bells[state.hoverBellIndex];
+      ctx.save();
+      ctx.strokeStyle = hovered.color;
+      ctx.globalAlpha = 0.28;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 8]);
+      ctx.beginPath();
+      ctx.moveTo(crystalPos.x, crystalPos.y);
+      ctx.lineTo(hovered.x, hovered.y);
+      ctx.stroke();
+      ctx.restore();
+    }
 
     state.bells.forEach((bell, idx) => {
       const isHover = idx === state.hoverBellIndex;
@@ -1359,10 +1374,13 @@
     state.hoverBellIndex = state.bells.findIndex(
       (b) => Math.hypot(x - b.x, y - b.y) <= b.radius + 10
     );
+    canvas.style.cursor =
+      state.mode === "playing" && state.hoverBellIndex !== -1 ? "pointer" : "crosshair";
   });
 
   canvas.addEventListener("mouseleave", () => {
     state.hoverBellIndex = -1;
+    canvas.style.cursor = "crosshair";
   });
 
   canvas.addEventListener("mousedown", (evt) => {
