@@ -123,6 +123,7 @@ body {
 .pill-value {
   font-size: 13px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: var(--text-main);
 }
 
@@ -146,6 +147,7 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .icon-btn {
@@ -160,10 +162,20 @@ body {
   transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
 }
 
-.icon-btn:hover {
+.icon-btn:hover:not(:disabled) {
   border-color: var(--accent-cyan);
   background: rgba(18, 55, 86, 0.95);
   transform: translateY(-1px);
+}
+
+.icon-btn:active:not(:disabled) {
+  transform: translateY(0);
+  background: rgba(72, 245, 230, 0.22);
+}
+
+.icon-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .stage-wrap {
@@ -246,6 +258,12 @@ kbd {
   border: 1px solid rgba(72, 245, 230, 0.35);
   background: rgba(14, 44, 70, 0.85);
   color: var(--text-main);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.tilt-btn:hover {
+  border-color: var(--accent-cyan);
+  background: rgba(20, 62, 96, 0.92);
 }
 
 .tilt-btn:active {
