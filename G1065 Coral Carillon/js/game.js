@@ -21,6 +21,7 @@
   const btnPrimary = document.getElementById("btn-primary");
   const btnSecondary = document.getElementById("btn-secondary");
 
+  const btnPause = document.getElementById("btn-pause");
   const btnLevels = document.getElementById("btn-levels");
   const btnMute = document.getElementById("btn-mute");
   const btnRestart = document.getElementById("btn-restart");
@@ -165,6 +166,8 @@
     state.surgeActiveTimer = 0;
 
     state.mode = "playing";
+    btnPause.textContent = "Pause";
+    btnPause.disabled = false;
     hideOverlay();
     syncHUD();
   }
@@ -279,9 +282,59 @@
     if (state.mode !== "level_select") return;
     if (state.returnMode === "playing") {
       state.mode = "playing";
+      btnPause.textContent = "Pause";
       hideOverlay();
+    } else if (state.returnMode === "paused") {
+      pauseGame();
     } else {
       openMenu();
+    }
+  }
+
+  function pauseGame() {
+    if (state.mode !== "playing") return;
+    clearTiltInputs();
+    state.mode = "paused";
+    btnPause.textContent = "Resume";
+    const lvl = currentLevel();
+    const unlockedCount = state.gates.filter((g) => g.unlocked).length;
+    showOverlay({
+      badge: `SHELF ${lvl.id} • PAUSED`,
+      title: "Resonance Paused",
+      subtitle: `${lvl.name} — Catch your breath before resuming the harmonic currents.`,
+      stats: [
+        { label: "Gates", value: `${unlockedCount} / ${state.gates.length}` },
+        { label: "Integrity", value: `${Math.round(state.crystal.integrity)}%` },
+        { label: "Elapsed", value: `${state.levelElapsed.toFixed(1)}s` },
+      ],
+      primaryText: "Resume (P / Esc)",
+      secondaryText: "Restart Shelf (R)",
+      onPrimary: () => {
+        audio.ensureContext();
+        audio.playUIClick();
+        resumeGame();
+      },
+      onSecondary: () => {
+        audio.ensureContext();
+        audio.playUIClick();
+        loadLevel(state.levelIndex);
+      },
+    });
+  }
+
+  function resumeGame() {
+    if (state.mode !== "paused") return;
+    clearTiltInputs();
+    state.mode = "playing";
+    btnPause.textContent = "Pause";
+    hideOverlay();
+  }
+
+  function togglePause() {
+    if (state.mode === "playing") {
+      pauseGame();
+    } else if (state.mode === "paused") {
+      resumeGame();
     }
   }
 
@@ -1261,6 +1314,11 @@
       loadLevel(state.levelIndex);
     } else if (k === "m") {
       toggleAudioMute();
+    } else if (k === "p") {
+      if (state.mode === "playing" || state.mode === "paused") {
+        audio.playUIClick();
+        togglePause();
+      }
     } else if (k === "l") {
       if (state.mode === "level_select") {
         closeLevelSelect();
@@ -1270,6 +1328,9 @@
     } else if (evt.key === "Escape") {
       if (state.mode === "level_select") {
         closeLevelSelect();
+      } else if (state.mode === "playing" || state.mode === "paused") {
+        audio.playUIClick();
+        togglePause();
       }
     } else if (k >= "1" && k <= "6") {
       const idx = Number(k) - 1;
@@ -1298,6 +1359,11 @@
   });
 
   // Top bar & touch tilt buttons
+  btnPause.addEventListener("click", () => {
+    audio.ensureContext();
+    audio.playUIClick();
+    togglePause();
+  });
   btnLevels.addEventListener("click", () => {
     audio.playUIClick();
     openLevelSelect();
