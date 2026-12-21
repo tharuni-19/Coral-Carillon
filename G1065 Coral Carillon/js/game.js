@@ -28,6 +28,7 @@
   const btnSpeed = document.getElementById("btn-speed");
   const btnLevels = document.getElementById("btn-levels");
   const btnMute = document.getElementById("btn-mute");
+  const btnContrast = document.getElementById("btn-contrast");
   const btnRestart = document.getElementById("btn-restart");
   const btnTiltLeft = document.getElementById("btn-tilt-left");
   const btnTiltRight = document.getElementById("btn-tilt-right");
@@ -74,6 +75,8 @@
   audio.setMuted(initialPrefs.muted);
   btnMute.textContent = initialPrefs.muted ? "Audio: OFF" : "Audio: ON";
   btnSpeed.textContent = `Tempo: ${formatSpeedLabel(initialPrefs.speedMultiplier)}`;
+  document.body.classList.toggle("high-contrast", initialPrefs.highContrast);
+  btnContrast.textContent = initialPrefs.highContrast ? "Contrast: ON" : "Contrast: OFF";
 
   const state = {
     mode: "menu", // 'menu' | 'playing' | 'won' | 'lost' | 'campaign_complete' | 'level_select'
@@ -1487,6 +1490,16 @@
     return next;
   }
 
+  function toggleHighContrast() {
+    const next = !state.prefs.highContrast;
+    state.prefs = Storage.savePreferences({ ...state.prefs, highContrast: next });
+    document.body.classList.toggle("high-contrast", next);
+    btnContrast.textContent = next ? "Contrast: ON" : "Contrast: OFF";
+    audio.ensureContext();
+    audio.playUIClick();
+    return next;
+  }
+
   function toggleAudioMute() {
     const muted = audio.toggleMute();
     state.prefs = Storage.savePreferences({ ...state.prefs, muted });
@@ -1512,6 +1525,8 @@
       toggleAudioMute();
     } else if (k === "t") {
       cycleSpeedMultiplier();
+    } else if (k === "h") {
+      toggleHighContrast();
     } else if (k === "p") {
       if (state.mode === "playing" || state.mode === "paused") {
         audio.playUIClick();
@@ -1597,6 +1612,7 @@
     loadLevel(state.levelIndex);
   });
   btnMute.addEventListener("click", () => toggleAudioMute());
+  btnContrast.addEventListener("click", () => toggleHighContrast());
 
   function bindHoldButton(el, side) {
     const down = (e) => {

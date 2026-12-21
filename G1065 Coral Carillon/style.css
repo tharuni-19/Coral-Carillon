@@ -11,6 +11,32 @@
   --danger: #ff5b73;
 }
 
+body.high-contrast {
+  --bg-abyss: #000000;
+  --bg-panel: #020812;
+  --border-glow: rgba(255, 255, 255, 0.85);
+  --text-main: #ffffff;
+  --text-muted: #e2f1ff;
+  --accent-cyan: #72fff2;
+  --accent-amber: #ffe066;
+  --danger: #ff6b81;
+  background: #00040a;
+}
+
+body.high-contrast .pill,
+body.high-contrast .icon-btn,
+body.high-contrast .tilt-btn,
+body.high-contrast .overlay-card,
+body.high-contrast .level-tile,
+body.high-contrast #game-canvas {
+  border-color: rgba(255, 255, 255, 0.78);
+}
+
+body.high-contrast .icon-btn[aria-pressed="true"] {
+  background: #0e4a63;
+  border-color: #ffe066;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
