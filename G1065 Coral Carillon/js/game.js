@@ -74,9 +74,11 @@
   const initialPrefs = Storage.loadPreferences();
   audio.setMuted(initialPrefs.muted);
   btnMute.textContent = initialPrefs.muted ? "Audio: OFF" : "Audio: ON";
+  btnMute.setAttribute("aria-pressed", String(initialPrefs.muted));
   btnSpeed.textContent = `Tempo: ${formatSpeedLabel(initialPrefs.speedMultiplier)}`;
   document.body.classList.toggle("high-contrast", initialPrefs.highContrast);
   btnContrast.textContent = initialPrefs.highContrast ? "Contrast: ON" : "Contrast: OFF";
+  btnContrast.setAttribute("aria-pressed", String(initialPrefs.highContrast));
 
   const state = {
     mode: "menu", // 'menu' | 'playing' | 'won' | 'lost' | 'campaign_complete' | 'level_select'
@@ -181,6 +183,7 @@
 
     state.mode = "playing";
     btnPause.textContent = "Pause";
+    btnPause.setAttribute("aria-pressed", "false");
     btnPause.disabled = false;
     hideOverlay();
     syncHUD();
@@ -255,10 +258,12 @@
     }
 
     overlay.classList.remove("hidden");
+    overlay.setAttribute("aria-hidden", "false");
   }
 
   function hideOverlay() {
     overlay.classList.add("hidden");
+    overlay.setAttribute("aria-hidden", "true");
   }
 
   function renderLevelGrid() {
@@ -330,6 +335,7 @@
     clearTiltInputs();
     state.mode = "paused";
     btnPause.textContent = "Resume";
+    btnPause.setAttribute("aria-pressed", "true");
     const lvl = currentLevel();
     const unlockedCount = state.gates.filter((g) => g.unlocked).length;
     showOverlay({
@@ -361,6 +367,7 @@
     clearTiltInputs();
     state.mode = "playing";
     btnPause.textContent = "Pause";
+    btnPause.setAttribute("aria-pressed", "false");
     hideOverlay();
   }
 
@@ -1498,6 +1505,7 @@
     state.prefs = Storage.savePreferences({ ...state.prefs, highContrast: next });
     document.body.classList.toggle("high-contrast", next);
     btnContrast.textContent = next ? "Contrast: ON" : "Contrast: OFF";
+    btnContrast.setAttribute("aria-pressed", String(next));
     audio.ensureContext();
     audio.playUIClick();
     return next;
@@ -1507,6 +1515,7 @@
     const muted = audio.toggleMute();
     state.prefs = Storage.savePreferences({ ...state.prefs, muted });
     btnMute.textContent = muted ? "Audio: OFF" : "Audio: ON";
+    btnMute.setAttribute("aria-pressed", String(muted));
     if (!muted) {
       audio.playUIClick();
     }
