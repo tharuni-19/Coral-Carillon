@@ -24,3 +24,22 @@ test("computeBarrierPosition handles horizontal, vertical, and orbit patrols", (
   assert.ok(Math.abs(oAtHalfPi.x - 600) < 1e-6);
   assert.ok(Math.abs(oAtHalfPi.y - 350) < 1e-6);
 });
+
+test("getCrystalWorldPos and stepBeamAndCrystal simulate beam tilt and crystal slide", () => {
+  const flatBeam = { x: 500, y: 540, angle: 0, angularVel: 0, halfLen: 120, maxAngle: 0.48 };
+  const flatPos = Mechanics.getCrystalWorldPos(flatBeam, 0);
+  assert.deepEqual(flatPos, { x: 500, y: 520 });
+
+  const tiltedBeam = { x: 500, y: 540, angle: 0.3, angularVel: 0, halfLen: 120, maxAngle: 0.48 };
+  const crystal = { offset: 0, vel: 0 };
+  const lvl = { currentDrift: 0, currentFreq: 1 };
+
+  const res = Mechanics.stepBeamAndCrystal(tiltedBeam, crystal, lvl, { tiltRight: true, time: 0 }, 0.02);
+  assert.equal(res.fellOffBeam, false);
+  assert.ok(tiltedBeam.angle > 0.3);
+  assert.ok(crystal.offset > 0, "positive beam tilt slides crystal to the right");
+
+  const edgeCrystal = { offset: 119.5, vel: 90 };
+  const edgeRes = Mechanics.stepBeamAndCrystal(tiltedBeam, edgeCrystal, lvl, { tiltRight: true, time: 0 }, 0.05);
+  assert.equal(edgeRes.fellOffBeam, true);
+});
