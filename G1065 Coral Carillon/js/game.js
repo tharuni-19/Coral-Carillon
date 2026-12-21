@@ -9,6 +9,7 @@
   // DOM Elements
   const levelDisplay = document.getElementById("level-display");
   const gateDisplay = document.getElementById("gate-display");
+  const timeDisplay = document.getElementById("time-display");
   const integrityFill = document.getElementById("integrity-fill");
   const integrityText = document.getElementById("integrity-text");
 
@@ -177,6 +178,7 @@
     levelDisplay.textContent = `${lvl.id} / ${LEVELS.length}`;
     const unlockedCount = state.gates.filter((g) => g.unlocked).length;
     gateDisplay.textContent = `${unlockedCount} / ${state.gates.length}`;
+    timeDisplay.textContent = `${state.levelElapsed.toFixed(1)}s`;
 
     const pct = Math.max(0, Math.round(state.crystal.integrity));
     integrityFill.style.width = `${pct}%`;
@@ -561,6 +563,7 @@
 
     const lvl = currentLevel();
     state.levelElapsed += dt;
+    timeDisplay.textContent = `${state.levelElapsed.toFixed(1)}s`;
     if (state.screenShake > 0) state.screenShake = Math.max(0, state.screenShake - dt);
     if (state.crystal.flashTimer > 0) state.crystal.flashTimer = Math.max(0, state.crystal.flashTimer - dt);
 
