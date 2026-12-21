@@ -542,3 +542,18 @@ button:focus-visible,
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .pill.critical {
+    animation: none;
+  }
+  .icon-btn,
+  .tilt-btn,
+  .level-tile,
+  .btn-primary,
+  .btn-secondary,
+  .overlay,
+  .meter-fill {
+    transition: none !important;
+  }
+}

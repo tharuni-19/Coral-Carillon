@@ -38,6 +38,14 @@
   const Storage = window.CarillonStorage;
   const Mechanics = window.CarillonMechanics;
 
+  const reducedMotionQuery =
+    typeof window.matchMedia === "function"
+      ? window.matchMedia("(prefers-reduced-motion: reduce)")
+      : null;
+  function prefersReducedMotion() {
+    return Boolean(reducedMotionQuery && reducedMotionQuery.matches);
+  }
+
   // Ambient plankton & reef fronds
   const plankton = Array.from({ length: 48 }, () => ({
     x: Math.random() * W,
@@ -640,12 +648,14 @@
     state.time += dt;
 
     // Animate ambient plankton
-    for (const p of plankton) {
-      p.y += p.speedY * dt;
-      p.x += Math.sin(state.time * 0.9 + p.drift) * 10 * dt;
-      if (p.y < -10) {
-        p.y = H + 10;
-        p.x = Math.random() * W;
+    if (!prefersReducedMotion()) {
+      for (const p of plankton) {
+        p.y += p.speedY * dt;
+        p.x += Math.sin(state.time * 0.9 + p.drift) * 10 * dt;
+        if (p.y < -10) {
+          p.y = H + 10;
+          p.x = Math.random() * W;
+        }
       }
     }
 
@@ -863,8 +873,9 @@
     ctx.fill();
 
     // Swaying bioluminescent coral fronds
+    const swayScale = prefersReducedMotion() ? 0 : 1;
     for (const f of coralFronds) {
-      const sway = Math.sin(state.time * 1.3 + f.phase) * 12;
+      const sway = Math.sin(state.time * 1.3 + f.phase) * 12 * swayScale;
       ctx.fillStyle = f.color;
       ctx.beginPath();
       ctx.moveTo(f.x - f.w / 2, H);
@@ -1429,7 +1440,7 @@
 
   function render() {
     ctx.save();
-    if (state.screenShake > 0) {
+    if (state.screenShake > 0 && !prefersReducedMotion()) {
       const mag = state.screenShake * 18;
       ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
     }
