@@ -1000,19 +1000,22 @@
       ctx.strokeStyle = isResonating ? "#ffffff" : bell.color;
       ctx.stroke();
 
-      // Subtle chord-member dot ring if in active chord
+      // Subtle chord-member beacon ring if needed in active chord
       if (inActiveChord && !isResonating) {
+        const pulse = 0.45 + 0.3 * Math.sin(state.time * 4.5 + idx);
         ctx.beginPath();
-        ctx.arc(0, 0, bell.radius - 5, 0, Math.PI * 2);
-        ctx.strokeStyle = "rgba(255,255,255,0.28)";
-        ctx.setLineDash([4, 4]);
-        ctx.lineWidth = 1.2;
+        ctx.arc(0, 0, bell.radius + 5, 0, Math.PI * 2);
+        ctx.strokeStyle = bell.color;
+        ctx.globalAlpha = pulse;
+        ctx.setLineDash([5, 5]);
+        ctx.lineWidth = 1.6;
         ctx.stroke();
         ctx.setLineDash([]);
+        ctx.globalAlpha = 1;
       }
 
       // Note text
-      ctx.fillStyle = isResonating ? "#031524" : "#e6fbff";
+      ctx.fillStyle = isResonating ? "#031524" : inActiveChord ? "#e6fbff" : "#8db9cc";
       ctx.font = "800 15px Segoe UI, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
