@@ -96,6 +96,7 @@
     progress: initialProgress.progress,
     completed: initialProgress.completed,
     time: 0,
+    simTime: 0,
     levelElapsed: 0,
     strikesFired: 0,
     wrongStrikes: 0,
@@ -135,6 +136,7 @@
     state.levelIndex = Math.max(0, Math.min(LEVELS.length - 1, index));
     const lvl = currentLevel();
 
+    state.simTime = 0;
     state.levelElapsed = 0;
     state.strikesFired = 0;
     state.wrongStrikes = 0;
@@ -177,12 +179,15 @@
       unlockAnim: 0,
     }));
 
-    state.barriers = lvl.barriers.map((b) => ({
-      ...b,
-      x: b.cx,
-      y: b.cy,
-      flash: 0,
-    }));
+    state.barriers = lvl.barriers.map((b) => {
+      const pos = Mechanics.computeBarrierPosition(b, 0);
+      return {
+        ...b,
+        x: pos.x,
+        y: pos.y,
+        flash: 0,
+      };
+    });
 
     state.pulses = [];
     state.particles = [];
@@ -691,6 +696,7 @@
 
     const scaledDt = dt * (state.prefs.speedMultiplier || 1);
     const lvl = currentLevel();
+    state.simTime += scaledDt;
     state.levelElapsed += scaledDt;
     timeDisplay.textContent = `${state.levelElapsed.toFixed(1)}s`;
     if (state.screenShake > 0) state.screenShake = Math.max(0, state.screenShake - dt);
@@ -724,7 +730,7 @@
       state.beam,
       state.crystal,
       lvl,
-      { tiltLeft, tiltRight, surgeTorque, time: state.time },
+      { tiltLeft, tiltRight, surgeTorque, time: state.simTime },
       scaledDt
     );
 
@@ -737,7 +743,7 @@
 
     // Update moving calcifying tide barriers
     for (const bar of state.barriers) {
-      const nextPos = Mechanics.computeBarrierPosition(bar, state.time);
+      const nextPos = Mechanics.computeBarrierPosition(bar, state.simTime);
       bar.x = nextPos.x;
       bar.y = nextPos.y;
       if (bar.flash > 0) bar.flash = Math.max(0, bar.flash - dt);
