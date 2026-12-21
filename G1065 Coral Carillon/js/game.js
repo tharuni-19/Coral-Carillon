@@ -1447,6 +1447,22 @@
 
   window.addEventListener("blur", clearTiltInputs);
 
+  canvas.addEventListener(
+    "wheel",
+    (evt) => {
+      if (state.mode !== "playing") return;
+      const delta = Math.abs(evt.deltaX) > Math.abs(evt.deltaY) ? evt.deltaX : evt.deltaY;
+      if (delta === 0) return;
+      evt.preventDefault();
+      state.beam.angularVel = Mechanics.clamp(
+        state.beam.angularVel + Math.sign(delta) * 0.14,
+        -1.6,
+        1.6
+      );
+    },
+    { passive: false }
+  );
+
   window.addEventListener("keyup", (evt) => {
     const k = evt.key.toLowerCase();
     if (k === "a" || evt.key === "ArrowLeft") {
@@ -1483,9 +1499,12 @@
       state.touchTilt[side] = false;
     };
     el.addEventListener("mousedown", down);
+    el.addEventListener("mouseleave", up);
     el.addEventListener("touchstart", down, { passive: false });
+    el.addEventListener("pointercancel", up);
     window.addEventListener("mouseup", up);
     window.addEventListener("touchend", up);
+    window.addEventListener("touchcancel", up);
   }
   bindHoldButton(btnTiltLeft, "left");
   bindHoldButton(btnTiltRight, "right");
