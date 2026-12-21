@@ -1447,6 +1447,14 @@
 
   window.addEventListener("blur", clearTiltInputs);
 
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && state.mode === "playing") {
+      pauseGame();
+    } else if (!document.hidden) {
+      lastTs = performance.now();
+    }
+  });
+
   canvas.addEventListener(
     "wheel",
     (evt) => {
