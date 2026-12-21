@@ -100,6 +100,8 @@
     strikesFired: 0,
     wrongStrikes: 0,
     barrierHits: 0,
+    streak: 0,
+    bestStreak: 0,
     hoverBellIndex: -1,
     keys: { left: false, right: false },
     touchTilt: { left: false, right: false },
@@ -137,6 +139,8 @@
     state.strikesFired = 0;
     state.wrongStrikes = 0;
     state.barrierHits = 0;
+    state.streak = 0;
+    state.bestStreak = 0;
     state.screenShake = 0;
     clearTiltInputs();
 
@@ -522,6 +526,7 @@
         { label: "Best", value: bestLabel },
         { label: "Integrity", value: `${Math.round(state.crystal.integrity)}%` },
         { label: "Accuracy", value: `${accuracy}%` },
+        { label: "Streak", value: `${state.bestStreak}x` },
       ],
       primaryText: `Next: Shelf ${nextLvl.id} — ${nextLvl.name}`,
       secondaryText: "Replay Shelf",
@@ -619,11 +624,14 @@
     if (evalResult.needed) {
       bell.resonance = bell.maxResonance;
       bell.hitScale = 1;
+      state.streak += 1;
+      state.bestStreak = Math.max(state.bestStreak, state.streak);
       audio.playBell(bell.note, false);
       audio.playChordProgress(evalResult.litCount, evalResult.totalNotes);
       state.ripples.push({ x: bell.x, y: bell.y, r: 24, maxR: 110, color: bell.color, alpha: 0.95 });
       spawnParticles(bell.x, bell.y, bell.color, 18, 135);
-      addFloatingText(bell.x, bell.y - 38, `${bell.note} Resonating`, bell.color);
+      const streakLabel = state.streak >= 3 ? ` (${state.streak}x Streak!)` : "";
+      addFloatingText(bell.x, bell.y - 38, `${bell.note} Resonating${streakLabel}`, bell.color);
 
       if (evalResult.allLit) {
         activeGate.unlocked = true;
@@ -645,6 +653,7 @@
     } else {
       // Dissonant decoy bell
       state.wrongStrikes += 1;
+      state.streak = 0;
       audio.playBell(bell.note, true);
       state.crystal.integrity = Math.max(0, state.crystal.integrity - 10);
       state.crystal.flashTimer = 0.35;
@@ -774,6 +783,7 @@
           blocked = true;
           bar.flash = 0.35;
           state.barrierHits += 1;
+          state.streak = 0;
           state.crystal.integrity = Math.max(0, state.crystal.integrity - 20);
           state.crystal.flashTimer = 0.4;
           state.screenShake = 0.32;
