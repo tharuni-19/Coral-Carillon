@@ -89,6 +89,13 @@
     screenShake: 0,
   };
 
+  function clearTiltInputs() {
+    state.keys.left = false;
+    state.keys.right = false;
+    state.touchTilt.left = false;
+    state.touchTilt.right = false;
+  }
+
   function currentLevel() {
     return LEVELS[state.levelIndex];
   }
@@ -102,6 +109,7 @@
     state.wrongStrikes = 0;
     state.barrierHits = 0;
     state.screenShake = 0;
+    clearTiltInputs();
 
     state.beam = {
       x: W / 2,
@@ -1205,6 +1213,7 @@
   });
 
   window.addEventListener("keydown", (evt) => {
+    if (evt.ctrlKey || evt.metaKey || evt.altKey) return;
     const k = evt.key.toLowerCase();
     if (k === "a" || evt.key === "ArrowLeft") {
       state.keys.left = true;
@@ -1224,12 +1233,16 @@
         firePulseAtBell(idx);
       }
     } else if (evt.key === "Enter" || evt.key === " ") {
+      const activeTag = document.activeElement && document.activeElement.tagName;
+      if (activeTag === "BUTTON") return;
       if (state.mode !== "playing" && !btnPrimary.classList.contains("hidden")) {
         evt.preventDefault();
         btnPrimary.click();
       }
     }
   });
+
+  window.addEventListener("blur", clearTiltInputs);
 
   window.addEventListener("keyup", (evt) => {
     const k = evt.key.toLowerCase();
