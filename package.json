@@ -1,0 +1,13 @@
+{
+  "name": "coral-carillon",
+  "version": "1.1.0",
+  "description": "G1065: Coral Carillon - bioluminescent harmonic balance game",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "lint:syntax": "node --check \"G1065 Coral Carillon/js/audio.js\" && node --check \"G1065 Coral Carillon/js/levels.js\" && node --check \"G1065 Coral Carillon/js/storage.js\" && node --check \"G1065 Coral Carillon/js/mechanics.js\" && node --check \"G1065 Coral Carillon/js/game.js\""
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
