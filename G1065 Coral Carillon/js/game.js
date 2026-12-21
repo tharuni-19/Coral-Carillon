@@ -1039,6 +1039,39 @@
 
   function drawBarriers() {
     for (const bar of state.barriers) {
+      // Draw subtle patrol rail track behind the moving barrier
+      ctx.save();
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+      ctx.fillStyle = "rgba(148, 163, 184, 0.35)";
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 6]);
+      if (bar.mode === "horizontal" && bar.ampX > 0) {
+        ctx.beginPath();
+        ctx.moveTo(bar.cx - bar.ampX, bar.cy);
+        ctx.lineTo(bar.cx + bar.ampX, bar.cy);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.arc(bar.cx - bar.ampX, bar.cy, 3, 0, Math.PI * 2);
+        ctx.arc(bar.cx + bar.ampX, bar.cy, 3, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (bar.mode === "vertical" && bar.ampY > 0) {
+        ctx.beginPath();
+        ctx.moveTo(bar.cx, bar.cy - bar.ampY);
+        ctx.lineTo(bar.cx, bar.cy + bar.ampY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.arc(bar.cx, bar.cy - bar.ampY, 3, 0, Math.PI * 2);
+        ctx.arc(bar.cx, bar.cy + bar.ampY, 3, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (bar.mode === "orbit" && (bar.ampX > 0 || bar.ampY > 0)) {
+        ctx.beginPath();
+        ctx.ellipse(bar.cx, bar.cy, Math.max(1, bar.ampX), Math.max(1, bar.ampY), 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+
       ctx.save();
       ctx.translate(bar.x, bar.y);
 
