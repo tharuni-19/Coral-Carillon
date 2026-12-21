@@ -91,3 +91,23 @@ test("getActiveGate and evaluateBellStrike resolve harmonic chords cleanly", () 
   assert.equal(complete.allLit, true);
   assert.equal(complete.litCount, 3);
 });
+
+test("computeStarRating, computeAccuracy, and getLevelDifficultyTag score runs accurately", () => {
+  assert.equal(Mechanics.computeAccuracy(0, 0, 0), 100);
+  assert.equal(Mechanics.computeAccuracy(10, 1, 1), 80);
+  assert.equal(Mechanics.computeAccuracy(5, 3, 4), 0);
+
+  const three = Mechanics.computeStarRating(90, 0, 0);
+  assert.equal(three.stars, 3);
+
+  const two = Mechanics.computeStarRating(80, 1, 0);
+  assert.equal(two.stars, 2);
+  assert.ok(two.nextStarHint.includes("avoid calcified barriers"));
+
+  const one = Mechanics.computeStarRating(40, 2, 1);
+  assert.equal(one.stars, 1);
+
+  assert.equal(Mechanics.getLevelDifficultyTag({ barriers: [], surgePeriod: 0 }), "Calm");
+  assert.equal(Mechanics.getLevelDifficultyTag({ barriers: [{}], surgePeriod: 0 }), "Patrol");
+  assert.equal(Mechanics.getLevelDifficultyTag({ barriers: [{}], surgePeriod: 7.5 }), "Surge");
+});
