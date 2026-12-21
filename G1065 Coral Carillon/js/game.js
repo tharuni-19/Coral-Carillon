@@ -29,6 +29,7 @@
 
   const audio = new window.CarillonAudio();
   const LEVELS = window.CARILLON_LEVELS;
+  const Storage = window.CarillonStorage;
 
   // Ambient plankton & reef fronds
   const plankton = Array.from({ length: 48 }, () => ({
@@ -49,27 +50,21 @@
     color: i % 3 === 0 ? "rgba(72,245,230,0.14)" : i % 3 === 1 ? "rgba(167,139,250,0.13)" : "rgba(255,122,158,0.12)",
   }));
 
-  // Persistent progress helper
-  function loadCompleted() {
-    try {
-      const raw = localStorage.getItem("g1065_coral_carillon_done");
-      return raw ? new Set(JSON.parse(raw)) : new Set();
-    } catch {
-      return new Set();
-    }
+  function loadProgressState() {
+    const progress = Storage.loadProgress();
+    return {
+      progress,
+      completed: new Set(Object.keys(progress.completed).map(Number)),
+    };
   }
-  function saveCompleted(set) {
-    try {
-      localStorage.setItem("g1065_coral_carillon_done", JSON.stringify([...set]));
-    } catch {
-      // ignore storage errors
-    }
-  }
+
+  const initialProgress = loadProgressState();
 
   const state = {
     mode: "menu", // 'menu' | 'playing' | 'won' | 'lost' | 'campaign_complete' | 'level_select'
     levelIndex: 0,
-    completed: loadCompleted(),
+    progress: initialProgress.progress,
+    completed: initialProgress.completed,
     time: 0,
     levelElapsed: 0,
     strikesFired: 0,
@@ -281,8 +276,12 @@
 
   function winLevel() {
     const lvl = currentLevel();
-    state.completed.add(lvl.id);
-    saveCompleted(state.completed);
+    state.progress = Storage.recordLevelWin(lvl.id, {
+      stars: 3,
+      time: state.levelElapsed,
+      integrity: state.crystal.integrity,
+    });
+    state.completed = new Set(Object.keys(state.progress.completed).map(Number));
 
     const hasNext = state.levelIndex < LEVELS.length - 1;
     if (!hasNext) {
