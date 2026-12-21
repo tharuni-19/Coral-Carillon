@@ -30,6 +30,7 @@
   const audio = new window.CarillonAudio();
   const LEVELS = window.CARILLON_LEVELS;
   const Storage = window.CarillonStorage;
+  const Mechanics = window.CarillonMechanics;
 
   // Ambient plankton & reef fronds
   const plankton = Array.from({ length: 48 }, () => ({
@@ -68,6 +69,7 @@
     time: 0,
     levelElapsed: 0,
     strikesFired: 0,
+    wrongStrikes: 0,
     barrierHits: 0,
     hoverBellIndex: -1,
     keys: { left: false, right: false },
@@ -97,6 +99,7 @@
 
     state.levelElapsed = 0;
     state.strikesFired = 0;
+    state.wrongStrikes = 0;
     state.barrierHits = 0;
     state.screenShake = 0;
 
@@ -343,21 +346,7 @@
 
   // Geometry helpers
   function getCrystalWorldPos() {
-    const { x, y, angle } = state.beam;
-    const off = state.crystal.offset;
-    const lift = -20; // crystal rests atop beam
-    return {
-      x: x + Math.cos(angle) * off - Math.sin(angle) * lift,
-      y: y + Math.sin(angle) * off + Math.cos(angle) * lift,
-    };
-  }
-
-  function circleIntersectsRect(cx, cy, r, rx, ry, rw, rh) {
-    const closestX = Math.max(rx, Math.min(cx, rx + rw));
-    const closestY = Math.max(ry, Math.min(cy, ry + rh));
-    const dx = cx - closestX;
-    const dy = cy - closestY;
-    return dx * dx + dy * dy <= r * r;
+    return Mechanics.getCrystalWorldPos(state.beam, state.crystal.offset);
   }
 
   function spawnParticles(x, y, color, count = 14, speed = 120) {
@@ -414,15 +403,15 @@
   }
 
   function getActiveGate() {
-    return state.gates.find((g) => !g.unlocked) || null;
+    return Mechanics.getActiveGate(state.gates);
   }
 
   function handleBellStrike(bell) {
     const activeGate = getActiveGate();
     if (!activeGate) return;
 
-    const needed = activeGate.chord.includes(bell.note);
-    if (needed) {
+    const evalResult = Mechanics.evaluateBellStrike(bell, activeGate, state.bells);
+    if (evalResult.needed) {
       bell.resonance = bell.maxResonance;
       bell.hitScale = 1;
       audio.playBell(bell.note, false);
@@ -430,12 +419,7 @@
       spawnParticles(bell.x, bell.y, bell.color, 18, 135);
       addFloatingText(bell.x, bell.y - 38, `${bell.note} Resonating`, bell.color);
 
-      // Check if all notes in active gate chord are now resonating
-      const allLit = activeGate.chord.every((note) =>
-        state.bells.some((b) => b.note === note && b.resonance > 0)
-      );
-
-      if (allLit) {
+      if (evalResult.allLit) {
         activeGate.unlocked = true;
         activeGate.unlockAnim = 1;
         audio.playGateUnlock(activeGate.chord);
@@ -454,6 +438,7 @@
       }
     } else {
       // Dissonant decoy bell
+      state.wrongStrikes += 1;
       audio.playBell(bell.note, true);
       state.crystal.integrity = Math.max(0, state.crystal.integrity - 10);
       state.crystal.flashTimer = 0.35;
@@ -508,33 +493,18 @@
       }
     }
 
-    // Beam physics
+    // Beam & crystal physics
     const tiltLeft = state.keys.left || state.touchTilt.left;
     const tiltRight = state.keys.right || state.touchTilt.right;
-    const controlInput = (tiltRight ? 1 : 0) - (tiltLeft ? 1 : 0);
+    const physicsResult = Mechanics.stepBeamAndCrystal(
+      state.beam,
+      state.crystal,
+      lvl,
+      { tiltLeft, tiltRight, surgeTorque, time: state.time },
+      dt
+    );
 
-    const naturalCurrent = Math.sin(state.time * lvl.currentFreq) * lvl.currentDrift;
-    const totalTorque = controlInput * 2.95 + naturalCurrent + surgeTorque;
-
-    state.beam.angularVel += totalTorque * dt;
-    state.beam.angularVel *= Math.exp(-3.6 * dt);
-    state.beam.angle += state.beam.angularVel * dt;
-
-    if (state.beam.angle > state.beam.maxAngle) {
-      state.beam.angle = state.beam.maxAngle;
-      state.beam.angularVel = Math.min(0, state.beam.angularVel);
-    } else if (state.beam.angle < -state.beam.maxAngle) {
-      state.beam.angle = -state.beam.maxAngle;
-      state.beam.angularVel = Math.max(0, state.beam.angularVel);
-    }
-
-    // Crystal sliding along tilted beam
-    const slideAccel = Math.sin(state.beam.angle) * 630;
-    state.crystal.vel += slideAccel * dt;
-    state.crystal.vel *= Math.exp(-1.6 * dt);
-    state.crystal.offset += state.crystal.vel * dt;
-
-    if (Math.abs(state.crystal.offset) > state.beam.halfLen) {
+    if (physicsResult.fellOffBeam) {
       const pos = getCrystalWorldPos();
       spawnParticles(pos.x, pos.y, "#48f5e6", 30, 170);
       loseLevel("The fragile crystal slid off the tilting beam into the abyss!");
@@ -543,17 +513,9 @@
 
     // Update moving calcifying tide barriers
     for (const bar of state.barriers) {
-      const arg = state.time * bar.speed + bar.phase;
-      if (bar.mode === "horizontal") {
-        bar.x = bar.cx + Math.sin(arg) * bar.ampX;
-        bar.y = bar.cy;
-      } else if (bar.mode === "vertical") {
-        bar.x = bar.cx;
-        bar.y = bar.cy + Math.sin(arg) * bar.ampY;
-      } else if (bar.mode === "orbit") {
-        bar.x = bar.cx + Math.cos(arg) * bar.ampX;
-        bar.y = bar.cy + Math.sin(arg) * bar.ampY;
-      }
+      const nextPos = Mechanics.computeBarrierPosition(bar, state.time);
+      bar.x = nextPos.x;
+      bar.y = nextPos.y;
       if (bar.flash > 0) bar.flash = Math.max(0, bar.flash - dt);
     }
 
@@ -577,18 +539,23 @@
     // Update atoll-current pulses & collisions
     for (let i = state.pulses.length - 1; i >= 0; i--) {
       const p = state.pulses[i];
+      const prevX = p.x;
+      const prevY = p.y;
       p.trail.push({ x: p.x, y: p.y });
       if (p.trail.length > 9) p.trail.shift();
 
       p.x += p.vx * dt;
       p.y += p.vy * dt;
 
-      // 1. Check collision with calcifying tide barriers
+      // 1. Check swept collision with calcifying tide barriers
       let blocked = false;
       for (const bar of state.barriers) {
         const rx = bar.x - bar.w / 2;
         const ry = bar.y - bar.h / 2;
-        if (circleIntersectsRect(p.x, p.y, p.radius, rx, ry, bar.w, bar.h)) {
+        const swept = Mechanics.segmentIntersectsRect(prevX, prevY, p.x, p.y, p.radius, rx, ry, bar.w, bar.h);
+        if (swept.hit) {
+          p.x = swept.x;
+          p.y = swept.y;
           blocked = true;
           bar.flash = 0.35;
           state.barrierHits += 1;
