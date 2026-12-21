@@ -508,9 +508,35 @@ button:focus-visible,
   display: none !important;
 }
 
-@media (max-width: 780px) {
+@media (max-width: 960px) {
   .top-bar {
     flex-wrap: wrap;
+    justify-content: center;
+  }
+  .level-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 780px) {
+  html,
+  body {
+    overflow-y: auto;
+  }
+  .app-shell {
+    height: auto;
+    min-height: 100vh;
+  }
+  .control-strip {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .touch-tilt {
+    justify-content: space-between;
+  }
+  .tilt-btn {
+    flex: 1;
+    padding: 9px 12px;
   }
   .level-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
