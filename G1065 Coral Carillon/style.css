@@ -324,6 +324,12 @@ kbd {
   color: var(--text-main);
 }
 
+.stat-chip.highlight-stars {
+  border-color: rgba(255, 207, 110, 0.6);
+  background: rgba(255, 207, 110, 0.12);
+  color: #ffe39e;
+}
+
 .level-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));

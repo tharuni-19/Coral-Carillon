@@ -215,7 +215,12 @@
 
     if (opts.stats && opts.stats.length) {
       overlayStats.innerHTML = opts.stats
-        .map((s) => `<div class="stat-chip"><strong>${s.label}:</strong> ${s.value}</div>`)
+        .map(
+          (s) =>
+            `<div class="stat-chip ${s.highlight ? "highlight-stars" : ""}"><strong>${s.label}:</strong> ${
+              s.value
+            }</div>`
+        )
         .join("");
       overlayStats.classList.remove("hidden");
     } else {
@@ -380,10 +385,24 @@
     });
   }
 
+  function formatStars(stars) {
+    const count = Math.max(0, Math.min(3, stars || 0));
+    return `${"★".repeat(count)}${"☆".repeat(3 - count)}`;
+  }
+
   function winLevel() {
     const lvl = currentLevel();
+    const rating = Mechanics.computeStarRating(
+      state.crystal.integrity,
+      state.barrierHits,
+      state.wrongStrikes
+    );
+    const prevEntry = state.progress.completed[String(lvl.id)];
+    const prevBestTime = prevEntry && prevEntry.bestTime !== null ? prevEntry.bestTime : null;
+    const isNewBestTime = prevBestTime === null || state.levelElapsed < prevBestTime;
+
     state.progress = Storage.recordLevelWin(lvl.id, {
-      stars: 3,
+      stars: rating.stars,
       time: state.levelElapsed,
       integrity: state.crystal.integrity,
     });
@@ -394,6 +413,10 @@
       state.wrongStrikes,
       state.barrierHits
     );
+    const starText = `${formatStars(rating.stars)} (${rating.stars}/3)`;
+    const bestLabel = isNewBestTime
+      ? `${state.levelElapsed.toFixed(1)}s (New Best!)`
+      : `${prevBestTime.toFixed(1)}s`;
 
     const hasNext = state.levelIndex < LEVELS.length - 1;
     if (!hasNext) {
@@ -401,11 +424,11 @@
       showOverlay({
         badge: "ALL 10 REEF SHELVES HARMONIZED",
         title: "Grand Carillon Mastered!",
-        subtitle:
-          "You unlocked every acoustic gate across all 10 bioluminescent shelves, kept the crystal intact, and tamed the Crown of the Carillon.",
+        subtitle: `You conquered all 10 shelves! ${rating.nextStarHint}`,
         stats: [
-          { label: "Final Shelf Time", value: `${state.levelElapsed.toFixed(1)}s` },
-          { label: "Crystal Integrity", value: `${Math.round(state.crystal.integrity)}%` },
+          { label: "Rating", value: starText, highlight: true },
+          { label: "Time", value: `${state.levelElapsed.toFixed(1)}s` },
+          { label: "Best Time", value: bestLabel },
           { label: "Accuracy", value: `${accuracy}%` },
           { label: "Completed", value: `${state.completed.size} / 10` },
         ],
@@ -422,12 +445,13 @@
     showOverlay({
       badge: `SHELF ${lvl.id} HARMONIZED`,
       title: `${lvl.name} Unlocked!`,
-      subtitle: `Acoustic resonance complete. Next up — Shelf ${nextLvl.id}: ${nextLvl.name}.`,
+      subtitle: `${rating.nextStarHint} Next: Shelf ${nextLvl.id} — ${nextLvl.name}.`,
       stats: [
+        { label: "Rating", value: starText, highlight: true },
         { label: "Time", value: `${state.levelElapsed.toFixed(1)}s` },
-        { label: "Crystal Integrity", value: `${Math.round(state.crystal.integrity)}%` },
+        { label: "Best", value: bestLabel },
+        { label: "Integrity", value: `${Math.round(state.crystal.integrity)}%` },
         { label: "Accuracy", value: `${accuracy}%` },
-        { label: "Barrier Hits", value: `${state.barrierHits}` },
       ],
       primaryText: `Next: Shelf ${nextLvl.id} — ${nextLvl.name}`,
       secondaryText: "Replay Shelf",
