@@ -1175,6 +1175,23 @@
     ctx.arc(0, 0, 7, 0, Math.PI * 2);
     ctx.fillStyle = "#48f5e6";
     ctx.fill();
+
+    // Tilt-angle arc gauge below fulcrum
+    const gaugeR = 36;
+    const minA = Math.PI / 2 - state.beam.maxAngle;
+    const maxA = Math.PI / 2 + state.beam.maxAngle;
+    ctx.beginPath();
+    ctx.arc(0, 0, gaugeR, minA, maxA);
+    ctx.strokeStyle = "rgba(141, 185, 204, 0.25)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    const markerAngle = Math.PI / 2 - angle;
+    const dangerTilt = Math.abs(angle) / state.beam.maxAngle > 0.72;
+    ctx.beginPath();
+    ctx.arc(Math.cos(markerAngle) * gaugeR, Math.sin(markerAngle) * gaugeR, 4, 0, Math.PI * 2);
+    ctx.fillStyle = dangerTilt ? "#ff5b73" : "#7ef9c8";
+    ctx.fill();
     ctx.restore();
 
     // Tilting beam
