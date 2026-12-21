@@ -307,21 +307,38 @@
 
   function openMenu() {
     state.mode = "menu";
+    const summary = Storage.getCampaignSummary(LEVELS.length);
+    const hasProgress = summary.completedCount > 0;
+    const resumeIdx = hasProgress ? Math.max(0, Math.min(LEVELS.length - 1, summary.nextShelfId - 1)) : 0;
+    const resumeLvl = LEVELS[resumeIdx];
+
+    const menuStats = [
+      { label: "Balance", value: "A / D or ← / →" },
+      { label: "Strike Bell", value: "Click or Keys 1–6" },
+      { label: "Pause / Speed", value: "P / T" },
+    ];
+    if (hasProgress) {
+      menuStats.push({
+        label: "Campaign",
+        value: `${summary.completedCount}/10 (${summary.totalStars}★)`,
+        highlight: true,
+      });
+    }
+
     showOverlay({
       badge: "G1065 • 10-LEVEL REEF ADVENTURE",
       title: "Coral Carillon",
       subtitle:
         "Strike tuned bioluminescent coral bells to ring harmonic chords that unlock acoustic gates, keep your fragile crystal centered on a tilting beam, and time every pulse around calcifying tide barriers.",
-      stats: [
-        { label: "Balance", value: "A / D or ← / →" },
-        { label: "Strike Bell", value: "Click or Keys 1–6" },
-        { label: "Restart", value: "R" },
-      ],
-      primaryText: "Start Level 1: Whispering Shallows",
+      stats: menuStats,
+      primaryText: hasProgress
+        ? `Continue Shelf ${resumeLvl.id}: ${resumeLvl.name}`
+        : "Start Level 1: Whispering Shallows",
       secondaryText: "Select Any Shelf (1–10)",
       onPrimary: () => {
         audio.ensureContext();
-        loadLevel(0);
+        audio.playUIClick();
+        loadLevel(resumeIdx);
       },
       onSecondary: () => openLevelSelect(),
     });
