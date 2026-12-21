@@ -43,3 +43,16 @@ test("getCrystalWorldPos and stepBeamAndCrystal simulate beam tilt and crystal s
   const edgeRes = Mechanics.stepBeamAndCrystal(tiltedBeam, edgeCrystal, lvl, { tiltRight: true, time: 0 }, 0.05);
   assert.equal(edgeRes.fellOffBeam, true);
 });
+
+test("circleIntersectsRect and segmentIntersectsRect detect direct and swept collisions", () => {
+  assert.equal(Mechanics.circleIntersectsRect(100, 100, 10, 95, 95, 40, 20), true);
+  assert.equal(Mechanics.circleIntersectsRect(50, 50, 9, 95, 95, 40, 20), false);
+
+  // Fast pulse tunneling straight through a thin horizontal barrier without swept steps
+  const swept = Mechanics.segmentIntersectsRect(200, 180, 200, 260, 8, 160, 215, 80, 12);
+  assert.equal(swept.hit, true);
+  assert.ok(swept.y >= 205 && swept.y <= 235);
+
+  const missed = Mechanics.segmentIntersectsRect(50, 180, 50, 260, 8, 160, 215, 80, 12);
+  assert.equal(missed.hit, false);
+});
