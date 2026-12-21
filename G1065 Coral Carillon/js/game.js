@@ -24,6 +24,7 @@
   const btnSecondary = document.getElementById("btn-secondary");
 
   const btnPause = document.getElementById("btn-pause");
+  const btnSpeed = document.getElementById("btn-speed");
   const btnLevels = document.getElementById("btn-levels");
   const btnMute = document.getElementById("btn-mute");
   const btnRestart = document.getElementById("btn-restart");
@@ -62,10 +63,16 @@
     };
   }
 
+  const SPEED_OPTIONS = [0.8, 1.0, 1.25];
+  function formatSpeedLabel(mult) {
+    return `${mult === 1.25 ? "1.25" : mult.toFixed(1)}x`;
+  }
+
   const initialProgress = loadProgressState();
   const initialPrefs = Storage.loadPreferences();
   audio.setMuted(initialPrefs.muted);
   btnMute.textContent = initialPrefs.muted ? "Audio: OFF" : "Audio: ON";
+  btnSpeed.textContent = `Tempo: ${formatSpeedLabel(initialPrefs.speedMultiplier)}`;
 
   const state = {
     mode: "menu", // 'menu' | 'playing' | 'won' | 'lost' | 'campaign_complete' | 'level_select'
@@ -575,8 +582,9 @@
 
     if (state.mode !== "playing") return;
 
+    const scaledDt = dt * (state.prefs.speedMultiplier || 1);
     const lvl = currentLevel();
-    state.levelElapsed += dt;
+    state.levelElapsed += scaledDt;
     timeDisplay.textContent = `${state.levelElapsed.toFixed(1)}s`;
     if (state.screenShake > 0) state.screenShake = Math.max(0, state.screenShake - dt);
     if (state.crystal.flashTimer > 0) state.crystal.flashTimer = Math.max(0, state.crystal.flashTimer - dt);
@@ -584,7 +592,7 @@
     // Update tide surge (Levels 6+)
     let surgeTorque = 0;
     if (lvl.surgePeriod > 0) {
-      state.surgeTimer -= dt;
+      state.surgeTimer -= scaledDt;
       if (state.surgeTimer <= 0) {
         state.surgeActiveTimer = 1.25;
         state.surgeTimer = lvl.surgePeriod;
@@ -592,7 +600,7 @@
         addFloatingText(W / 2, 465, state.surgeDir > 0 ? "Tide Surge →" : "← Tide Surge", "#32b8ff");
       }
       if (state.surgeActiveTimer > 0) {
-        state.surgeActiveTimer -= dt;
+        state.surgeActiveTimer -= scaledDt;
         surgeTorque = state.surgeDir * lvl.surgeStrength;
       }
     }
@@ -605,7 +613,7 @@
       state.crystal,
       lvl,
       { tiltLeft, tiltRight, surgeTorque, time: state.time },
-      dt
+      scaledDt
     );
 
     if (physicsResult.fellOffBeam) {
@@ -626,17 +634,17 @@
     // Update bells resonance
     for (const bell of state.bells) {
       if (bell.resonance > 0) {
-        bell.resonance = Math.max(0, bell.resonance - dt);
+        bell.resonance = Math.max(0, bell.resonance - scaledDt);
       }
       if (bell.hitScale > 0) {
-        bell.hitScale = Math.max(0, bell.hitScale - dt * 2.5);
+        bell.hitScale = Math.max(0, bell.hitScale - scaledDt * 2.5);
       }
     }
 
     // Update gates animation
     for (const gate of state.gates) {
       if (gate.unlockAnim > 0) {
-        gate.unlockAnim = Math.max(0, gate.unlockAnim - dt * 1.4);
+        gate.unlockAnim = Math.max(0, gate.unlockAnim - scaledDt * 1.4);
       }
     }
 
@@ -648,8 +656,8 @@
       p.trail.push({ x: p.x, y: p.y });
       if (p.trail.length > 9) p.trail.shift();
 
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
+      p.x += p.vx * scaledDt;
+      p.y += p.vy * scaledDt;
 
       // 1. Check swept collision with calcifying tide barriers
       let blocked = false;
@@ -1308,6 +1316,19 @@
     }
   });
 
+  function cycleSpeedMultiplier() {
+    const idx = SPEED_OPTIONS.indexOf(state.prefs.speedMultiplier);
+    const next = SPEED_OPTIONS[(idx + 1) % SPEED_OPTIONS.length];
+    state.prefs = Storage.savePreferences({ ...state.prefs, speedMultiplier: next });
+    btnSpeed.textContent = `Tempo: ${formatSpeedLabel(next)}`;
+    audio.ensureContext();
+    audio.playUIClick();
+    if (state.mode === "playing") {
+      addFloatingText(W / 2, 110, `Tempo ${formatSpeedLabel(next)}`, "#48f5e6");
+    }
+    return next;
+  }
+
   function toggleAudioMute() {
     const muted = audio.toggleMute();
     state.prefs = Storage.savePreferences({ ...state.prefs, muted });
@@ -1331,6 +1352,8 @@
       loadLevel(state.levelIndex);
     } else if (k === "m") {
       toggleAudioMute();
+    } else if (k === "t") {
+      cycleSpeedMultiplier();
     } else if (k === "p") {
       if (state.mode === "playing" || state.mode === "paused") {
         audio.playUIClick();
@@ -1381,6 +1404,7 @@
     audio.playUIClick();
     togglePause();
   });
+  btnSpeed.addEventListener("click", () => cycleSpeedMultiplier());
   btnLevels.addEventListener("click", () => {
     audio.playUIClick();
     openLevelSelect();
