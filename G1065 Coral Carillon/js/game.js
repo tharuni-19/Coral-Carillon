@@ -809,6 +809,18 @@
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
 
+    // Subtle bathypelagic depth lines
+    ctx.save();
+    ctx.strokeStyle = "rgba(72, 245, 230, 0.04)";
+    ctx.lineWidth = 1;
+    for (let y = 140; y <= 500; y += 120) {
+      ctx.beginPath();
+      ctx.moveTo(24, y);
+      ctx.lineTo(W - 24, y);
+      ctx.stroke();
+    }
+    ctx.restore();
+
     // Subtle caustic light shafts
     ctx.save();
     for (let i = 0; i < 4; i++) {
@@ -890,6 +902,17 @@
       // Gate arch frame
       const archW = Math.max(210, gate.chord.length * 60 + 44);
       const archH = 74;
+
+      if (gate.unlockAnim > 0) {
+        const expand = (1 - gate.unlockAnim) * 44;
+        ctx.save();
+        ctx.strokeStyle = "#7ef9c8";
+        ctx.globalAlpha = gate.unlockAnim * 0.7;
+        ctx.lineWidth = 3;
+        roundRect(ctx, -archW / 2 - expand, -archH / 2 - expand * 0.45, archW + expand * 2, archH + expand * 0.9, 20);
+        ctx.stroke();
+        ctx.restore();
+      }
       ctx.fillStyle = isUnlocked
         ? "rgba(22, 92, 86, 0.55)"
         : isActive
