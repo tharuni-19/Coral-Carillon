@@ -174,6 +174,7 @@
     state.surgeTimer = lvl.surgePeriod > 0 ? lvl.surgePeriod * 0.7 : 0;
     state.surgeDir = 1;
     state.surgeActiveTimer = 0;
+    state.surgeWarned = false;
 
     state.mode = "playing";
     btnPause.textContent = "Pause";
@@ -651,9 +652,14 @@
     let surgeTorque = 0;
     if (lvl.surgePeriod > 0) {
       state.surgeTimer -= scaledDt;
+      if (state.surgeTimer > 0 && state.surgeTimer <= 1.5 && !state.surgeWarned) {
+        state.surgeWarned = true;
+        audio.playSurgeWarn();
+      }
       if (state.surgeTimer <= 0) {
         state.surgeActiveTimer = 1.25;
         state.surgeTimer = lvl.surgePeriod;
+        state.surgeWarned = false;
         state.surgeDir = Math.random() > 0.5 ? 1 : -1;
         addFloatingText(W / 2, 465, state.surgeDir > 0 ? "Tide Surge →" : "← Tide Surge", "#32b8ff");
       }
