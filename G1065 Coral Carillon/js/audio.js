@@ -1,5 +1,5 @@
 // Web Audio API synthesizer for G1065: Coral Carillon
-(function () {
+(function (root) {
   const NOTE_FREQS = {
     A3: 220.0,
     C4: 261.63,
@@ -33,7 +33,7 @@
     ensureContext() {
       if (this.muted) return null;
       if (!this.ctx) {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const AudioCtx = root && (root.AudioContext || root.webkitAudioContext);
         if (!AudioCtx) return null;
         this.ctx = new AudioCtx();
       }
@@ -41,6 +41,11 @@
         this.ctx.resume().catch(() => {});
       }
       return this.ctx;
+    }
+
+    setMuted(muted) {
+      this.muted = Boolean(muted);
+      return this.muted;
     }
 
     toggleMute() {
@@ -160,5 +165,10 @@
     }
   }
 
-  window.CarillonAudio = CarillonAudio;
-})();
+  root.CarillonAudio = CarillonAudio;
+  root.CARILLON_NOTE_FREQS = NOTE_FREQS;
+
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = { CarillonAudio, NOTE_FREQS };
+  }
+})(typeof window !== "undefined" ? window : globalThis);
