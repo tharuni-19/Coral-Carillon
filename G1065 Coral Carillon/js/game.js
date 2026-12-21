@@ -10,6 +10,7 @@
   const levelDisplay = document.getElementById("level-display");
   const gateDisplay = document.getElementById("gate-display");
   const timeDisplay = document.getElementById("time-display");
+  const accuracyDisplay = document.getElementById("accuracy-display");
   const integrityFill = document.getElementById("integrity-fill");
   const integrityText = document.getElementById("integrity-text");
 
@@ -179,6 +180,11 @@
     const unlockedCount = state.gates.filter((g) => g.unlocked).length;
     gateDisplay.textContent = `${unlockedCount} / ${state.gates.length}`;
     timeDisplay.textContent = `${state.levelElapsed.toFixed(1)}s`;
+    accuracyDisplay.textContent = `${Mechanics.computeAccuracy(
+      state.strikesFired,
+      state.wrongStrikes,
+      state.barrierHits
+    )}%`;
 
     const pct = Math.max(0, Math.round(state.crystal.integrity));
     integrityFill.style.width = `${pct}%`;
@@ -374,6 +380,12 @@
     });
     state.completed = new Set(Object.keys(state.progress.completed).map(Number));
 
+    const accuracy = Mechanics.computeAccuracy(
+      state.strikesFired,
+      state.wrongStrikes,
+      state.barrierHits
+    );
+
     const hasNext = state.levelIndex < LEVELS.length - 1;
     if (!hasNext) {
       state.mode = "campaign_complete";
@@ -385,6 +397,7 @@
         stats: [
           { label: "Final Shelf Time", value: `${state.levelElapsed.toFixed(1)}s` },
           { label: "Crystal Integrity", value: `${Math.round(state.crystal.integrity)}%` },
+          { label: "Accuracy", value: `${accuracy}%` },
           { label: "Completed", value: `${state.completed.size} / 10` },
         ],
         primaryText: "Play Again from Shelf 1",
@@ -404,6 +417,7 @@
       stats: [
         { label: "Time", value: `${state.levelElapsed.toFixed(1)}s` },
         { label: "Crystal Integrity", value: `${Math.round(state.crystal.integrity)}%` },
+        { label: "Accuracy", value: `${accuracy}%` },
         { label: "Barrier Hits", value: `${state.barrierHits}` },
       ],
       primaryText: `Next: Shelf ${nextLvl.id} — ${nextLvl.name}`,
