@@ -264,12 +264,15 @@
       const isCurr = idx === state.levelIndex;
       const starsStr = isDone ? formatStars(entry.stars) : "☆☆☆";
       const bestStr = entry && entry.bestTime !== null ? `${entry.bestTime.toFixed(1)}s` : "Unplayed";
+      const diffTag = Mechanics.getLevelDifficultyTag(lvl);
+      const tagClass = diffTag === "Surge" ? "tag-surge" : diffTag === "Patrol" ? "tag-patrol" : "";
       return `
         <button class="level-tile ${isDone ? "completed" : ""} ${isCurr ? "current" : ""}" data-idx="${idx}">
           <span class="level-num">${lvl.id}${isDone ? " ✓" : ""}</span>
           <span class="level-name">${lvl.name}</span>
           <span class="level-stars">${starsStr}</span>
           <span class="level-meta">${bestStr}</span>
+          <span class="level-tag ${tagClass}">${diffTag}</span>
         </button>
       `;
     }).join("");
