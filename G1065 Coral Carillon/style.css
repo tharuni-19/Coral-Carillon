@@ -493,6 +493,17 @@ kbd {
   filter: brightness(1.08);
 }
 
+button:focus-visible,
+.icon-btn:focus-visible,
+.tilt-btn:focus-visible,
+.level-tile:focus-visible,
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(72, 245, 230, 0.22);
+}
+
 .hidden {
   display: none !important;
 }
