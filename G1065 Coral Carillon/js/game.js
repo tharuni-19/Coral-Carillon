@@ -373,6 +373,7 @@
       state.returnMode = state.mode;
     }
     state.mode = "level_select";
+    state.confirmResetPending = false;
     const summary = Storage.getCampaignSummary(LEVELS.length);
     showOverlay({
       badge: "REEF SHELF ARCHIPELAGO • 10 LEVELS",
@@ -387,13 +388,31 @@
         state.returnMode === "playing"
           ? `Resume Shelf ${state.levelIndex + 1}`
           : `Play Shelf ${state.levelIndex + 1}`,
+      secondaryText: summary.completedCount > 0 ? "Reset Progress" : "Back to Menu",
       onPrimary: () => {
+        state.confirmResetPending = false;
         audio.ensureContext();
         if (state.returnMode === "playing") {
           closeLevelSelect();
         } else {
           loadLevel(state.levelIndex);
         }
+      },
+      onSecondary: () => {
+        audio.playUIClick();
+        if (summary.completedCount === 0) {
+          openMenu();
+          return;
+        }
+        if (!state.confirmResetPending) {
+          state.confirmResetPending = true;
+          btnSecondary.textContent = "Confirm Reset All Stars?";
+          return;
+        }
+        state.progress = Storage.resetAllProgress();
+        state.completed = new Set();
+        state.confirmResetPending = false;
+        openLevelSelect();
       },
     });
   }
