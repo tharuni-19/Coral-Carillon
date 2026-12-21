@@ -13,6 +13,7 @@
   const accuracyDisplay = document.getElementById("accuracy-display");
   const integrityFill = document.getElementById("integrity-fill");
   const integrityText = document.getElementById("integrity-text");
+  const hudIntegrity = document.getElementById("hud-integrity");
 
   const overlay = document.getElementById("overlay");
   const overlayBadge = document.getElementById("overlay-badge");
@@ -204,6 +205,7 @@
     } else {
       integrityFill.style.background = "linear-gradient(90deg, #ff5b73, #ff7a9e)";
     }
+    hudIntegrity.classList.toggle("critical", pct <= 30);
   }
 
   function showOverlay(opts) {

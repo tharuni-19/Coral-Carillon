@@ -93,6 +93,26 @@ body {
   border: 1px solid rgba(141, 185, 204, 0.2);
 }
 
+.pill.critical {
+  border-color: rgba(255, 91, 115, 0.75);
+  background: rgba(74, 15, 28, 0.65);
+  box-shadow: 0 0 14px rgba(255, 91, 115, 0.35);
+  animation: pill-pulse 1.1s ease-in-out infinite;
+}
+
+.pill.critical .pill-value {
+  color: #ff9eb0;
+}
+
+@keyframes pill-pulse {
+  0%, 100% {
+    box-shadow: 0 0 10px rgba(255, 91, 115, 0.28);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(255, 91, 115, 0.62);
+  }
+}
+
 .pill-label {
   font-size: 10px;
   font-weight: 700;
