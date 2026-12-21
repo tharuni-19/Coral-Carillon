@@ -43,3 +43,18 @@ Each cleared shelf records your best completion time, crystal integrity, and a *
 - `G1065 Coral Carillon/js/mechanics.js` — Pure kinematics, swept barrier collision, chord matching, and star scoring.
 - `G1065 Coral Carillon/js/game.js` — Main `requestAnimationFrame` canvas loop, input bindings, and HUD synchronization.
 - `tests/*.test.js` — Zero-dependency automated Node test suite.
+
+## Running Locally & Testing
+
+Serve `G1065 Coral Carillon/index.html` over any static local server (or open directly in a modern Chromium/Firefox/Edge browser):
+
+```bash
+npx serve "G1065 Coral Carillon"
+```
+
+Run the syntax verification and Node test suite (requires Node.js 18+):
+
+```bash
+npm run lint:syntax
+npm test
+```
