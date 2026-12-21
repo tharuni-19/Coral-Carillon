@@ -60,11 +60,15 @@
   }
 
   const initialProgress = loadProgressState();
+  const initialPrefs = Storage.loadPreferences();
+  audio.setMuted(initialPrefs.muted);
+  btnMute.textContent = initialPrefs.muted ? "Audio: OFF" : "Audio: ON";
 
   const state = {
     mode: "menu", // 'menu' | 'playing' | 'won' | 'lost' | 'campaign_complete' | 'level_select'
     returnMode: "menu",
     levelIndex: 0,
+    prefs: initialPrefs,
     progress: initialProgress.progress,
     completed: initialProgress.completed,
     time: 0,
@@ -444,6 +448,7 @@
       bell.resonance = bell.maxResonance;
       bell.hitScale = 1;
       audio.playBell(bell.note, false);
+      audio.playChordProgress(evalResult.litCount, evalResult.totalNotes);
       state.ripples.push({ x: bell.x, y: bell.y, r: 24, maxR: 110, color: bell.color, alpha: 0.95 });
       spawnParticles(bell.x, bell.y, bell.color, 18, 135);
       addFloatingText(bell.x, bell.y - 38, `${bell.note} Resonating`, bell.color);
@@ -1233,6 +1238,16 @@
     }
   });
 
+  function toggleAudioMute() {
+    const muted = audio.toggleMute();
+    state.prefs = Storage.savePreferences({ ...state.prefs, muted });
+    btnMute.textContent = muted ? "Audio: OFF" : "Audio: ON";
+    if (!muted) {
+      audio.playUIClick();
+    }
+    return muted;
+  }
+
   window.addEventListener("keydown", (evt) => {
     if (evt.ctrlKey || evt.metaKey || evt.altKey) return;
     const k = evt.key.toLowerCase();
@@ -1242,10 +1257,10 @@
       state.keys.right = true;
     } else if (k === "r") {
       audio.ensureContext();
+      audio.playUIClick();
       loadLevel(state.levelIndex);
     } else if (k === "m") {
-      const muted = audio.toggleMute();
-      btnMute.textContent = muted ? "Audio: OFF" : "Audio: ON";
+      toggleAudioMute();
     } else if (k === "l") {
       if (state.mode === "level_select") {
         closeLevelSelect();
@@ -1283,15 +1298,16 @@
   });
 
   // Top bar & touch tilt buttons
-  btnLevels.addEventListener("click", () => openLevelSelect());
+  btnLevels.addEventListener("click", () => {
+    audio.playUIClick();
+    openLevelSelect();
+  });
   btnRestart.addEventListener("click", () => {
     audio.ensureContext();
+    audio.playUIClick();
     loadLevel(state.levelIndex);
   });
-  btnMute.addEventListener("click", () => {
-    const muted = audio.toggleMute();
-    btnMute.textContent = muted ? "Audio: OFF" : "Audio: ON";
-  });
+  btnMute.addEventListener("click", () => toggleAudioMute());
 
   function bindHoldButton(el, side) {
     const down = (e) => {
