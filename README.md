@@ -16,3 +16,30 @@ Each cleared shelf records your best completion time, crystal integrity, and a *
 - **3 Stars**: Finish with `>= 80%` crystal integrity, `0` barrier hits, and `0` dissonant bell strikes.
 - **2 Stars**: Finish with `>= 50%` crystal integrity and at most `1` barrier hit.
 - **1 Star**: Complete all acoustic gates on the shelf.
+
+## Controls & Accessibility
+
+| Action | Input |
+| :--- | :--- |
+| Tilt Beam Left / Right | `A` / `D`, `←` / `→`, Mouse Wheel, or On-Screen Hold Buttons |
+| Strike Coral Bell | Click Bell on Canvas or Keys `1`–`6` |
+| Pause / Resume | `P`, `Esc`, or **Pause** button (auto-pauses on tab hide) |
+| Cycle Tempo (`0.8x` / `1.0x` / `1.25x`) | `T` or **Tempo** button |
+| Level Select (with Shelf Stars & Reset) | `L` or **Levels** button |
+| High Contrast Mode | `H` or **Contrast** button |
+| Mute / Unmute Synthesizer | `M` or **Audio** button |
+| Instant Restart Shelf | `R` or **Restart** button |
+
+- **High Contrast & Reduced Motion**: Toggle High Contrast via `H` for bold outlines and deep abyssal backgrounds; honors `prefers-reduced-motion` by disabling screen shake, pulse transitions, and floating plankton sway.
+- **Keyboard & Screen Reader Support**: Includes ARIA `dialog` modal roles, `aria-live="polite"` HUD status updates, `aria-pressed` toggle states, and clear `:focus-visible` outlines.
+
+## Project Structure
+
+- `G1065 Coral Carillon/index.html` — HUD shell, canvas stage, touch tilt bar, and modal container.
+- `G1065 Coral Carillon/style.css` — Deep-reef glassmorphic styling, High Contrast theme, responsive breakpoints, and focus rings.
+- `G1065 Coral Carillon/js/levels.js` — 10-shelf campaign definitions and `validateLevel` / `validateAllLevels`.
+- `G1065 Coral Carillon/js/audio.js` — Web Audio API polyphonic bell synthesizer (`CarillonAudio`, `NOTE_FREQS`).
+- `G1065 Coral Carillon/js/storage.js` — Versioned `localStorage` persistence with legacy migration and preferences.
+- `G1065 Coral Carillon/js/mechanics.js` — Pure kinematics, swept barrier collision, chord matching, and star scoring.
+- `G1065 Coral Carillon/js/game.js` — Main `requestAnimationFrame` canvas loop, input bindings, and HUD synchronization.
+- `tests/*.test.js` — Zero-dependency automated Node test suite.
