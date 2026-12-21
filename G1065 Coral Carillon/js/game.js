@@ -259,12 +259,17 @@
 
   function renderLevelGrid() {
     levelGrid.innerHTML = LEVELS.map((lvl, idx) => {
-      const isDone = state.completed.has(lvl.id);
+      const entry = state.progress.completed[String(lvl.id)];
+      const isDone = Boolean(entry && entry.stars > 0);
       const isCurr = idx === state.levelIndex;
+      const starsStr = isDone ? formatStars(entry.stars) : "☆☆☆";
+      const bestStr = entry && entry.bestTime !== null ? `${entry.bestTime.toFixed(1)}s` : "Unplayed";
       return `
         <button class="level-tile ${isDone ? "completed" : ""} ${isCurr ? "current" : ""}" data-idx="${idx}">
           <span class="level-num">${lvl.id}${isDone ? " ✓" : ""}</span>
           <span class="level-name">${lvl.name}</span>
+          <span class="level-stars">${starsStr}</span>
+          <span class="level-meta">${bestStr}</span>
         </button>
       `;
     }).join("");
@@ -365,10 +370,15 @@
       state.returnMode = state.mode;
     }
     state.mode = "level_select";
+    const summary = Storage.getCampaignSummary(LEVELS.length);
     showOverlay({
       badge: "REEF SHELF ARCHIPELAGO • 10 LEVELS",
       title: "Select Reef Shelf",
       subtitle: "Choose any of the 10 bioluminescent reef shelves to play or replay.",
+      stats: [
+        { label: "Shelves Cleared", value: `${summary.completedCount} / ${summary.totalLevels}` },
+        { label: "Total Stars", value: `${summary.totalStars} / ${summary.maxStars}`, highlight: true },
+      ],
       showLevels: true,
       primaryText:
         state.returnMode === "playing"

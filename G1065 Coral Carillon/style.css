@@ -368,6 +368,17 @@ kbd {
   border-color: var(--accent-cyan);
 }
 
+.level-stars {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: #ffcf6e;
+}
+
+.level-meta {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
 .level-num {
   font-size: 16px;
   font-weight: 800;
