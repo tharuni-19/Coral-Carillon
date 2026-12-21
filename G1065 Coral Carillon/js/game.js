@@ -805,9 +805,10 @@
 
   // Rendering helpers
   function drawBackground() {
+    const hc = Boolean(state.prefs && state.prefs.highContrast);
     const grad = ctx.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, "#05223b");
-    grad.addColorStop(0.55, "#041628");
+    grad.addColorStop(0, hc ? "#01060f" : "#05223b");
+    grad.addColorStop(0.55, hc ? "#000308" : "#041628");
     grad.addColorStop(1, "#020b15");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
@@ -1024,12 +1025,13 @@
       ctx.globalAlpha = 1;
 
       // Coral bell body
+      const hc = Boolean(state.prefs && state.prefs.highContrast);
       ctx.beginPath();
       ctx.arc(0, 0, bell.radius, 0, Math.PI * 2);
-      ctx.fillStyle = isResonating ? bell.color : "#09253e";
+      ctx.fillStyle = isResonating ? bell.color : hc ? "#020b16" : "#09253e";
       ctx.fill();
-      ctx.lineWidth = isHover ? 3 : 2;
-      ctx.strokeStyle = isResonating ? "#ffffff" : bell.color;
+      ctx.lineWidth = hc ? (isHover ? 4 : 3) : isHover ? 3 : 2;
+      ctx.strokeStyle = isResonating ? "#ffffff" : hc ? "#ffffff" : bell.color;
       ctx.stroke();
 
       // Subtle chord-member beacon ring if needed in active chord
@@ -1129,8 +1131,9 @@
       ctx.fill();
 
       ctx.shadowBlur = 0;
-      ctx.strokeStyle = bar.flash > 0 ? "#ffffff" : "#475569";
-      ctx.lineWidth = 1.5;
+      const hc = Boolean(state.prefs && state.prefs.highContrast);
+      ctx.strokeStyle = bar.flash > 0 ? "#ffffff" : hc ? "#ffffff" : "#475569";
+      ctx.lineWidth = hc ? 2.5 : 1.5;
       ctx.stroke();
 
       // Crystalline calcified ridges along barrier
