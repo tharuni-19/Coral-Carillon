@@ -1,5 +1,5 @@
 // 10-Level Campaign Definitions for G1065: Coral Carillon
-(function () {
+(function (root) {
   const LEVELS = [
     {
       id: 1,
@@ -292,5 +292,9 @@
     },
   ];
 
-  window.CARILLON_LEVELS = LEVELS;
-})();
+  root.CARILLON_LEVELS = LEVELS;
+
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = { LEVELS };
+  }
+})(typeof window !== "undefined" ? window : globalThis);
